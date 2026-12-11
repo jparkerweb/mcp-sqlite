@@ -299,8 +299,10 @@ async function main() {
                     const conditionColumns = Object.keys(conditions);
                     await handler.validateColumnNames(table, conditionColumns);
                     const whereConditions = Object.entries(conditions).map(([column, value]) => {
+                        const name = handler.quoteIdentifier(column);
+                        if (value === null) return `${name} IS NULL`;
                         values.push(value);
-                        return `${handler.quoteIdentifier(column)} = ?`;
+                        return `${name} = ?`;
                     }).join(' AND ');
 
                     sql += ` WHERE ${whereConditions}`;
